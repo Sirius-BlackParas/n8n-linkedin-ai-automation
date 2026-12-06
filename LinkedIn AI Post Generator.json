@@ -1,0 +1,317 @@
+{
+  "name": "LinkedIn AI Post Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "person": "kIo2rfwuFg",
+        "text": "={{ $('Message a model').item.json.content.parts[0].text }}",
+        "shareMediaCategory": "IMAGE",
+        "binaryPropertyName": "Attachment",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -96
+      ],
+      "id": "cd0927cd-0d32-4a1b-9a9c-b2defd966f3a",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "3ayhcE84eAYttKEy",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write an engaging, well-structured LinkedIn post based on the following topic and notes. Keep paragraphs short, use a strong opening hook, end with a question to spark comments, and include 3 relevant hashtags.\n\nTopic / Notes: {{ $json.Topic }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "10b4a337-10d0-42dc-90c0-65aa9a879168",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HpAESPkPmDFp3WdX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "paras192004@gmail.com",
+        "subject": "Approve LinkedIn Post Draft",
+        "message": "={{ $json.content.parts[0].text }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "8067cc18-dee2-4a15-af33-2f9b22065e67",
+      "name": "Send message and wait for response",
+      "webhookId": "97ee4853-2061-4a3a-944d-9b55bc5a8ca8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6FTe9MlR2mOs4ivT",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "90ce5e44-6815-42d1-996e-25c5888d0952",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        0
+      ],
+      "id": "a889f72a-6493-409a-9b33-9f432941f3f4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "formTitle": "New LinkedIn Post Generator",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Attachment",
+              "fieldType": "file",
+              "acceptFileTypes": ".png, .jpg, .jpeg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3d761f09-f14f-4360-b0c7-4fa00eb62ebb",
+      "name": "On form submission",
+      "webhookId": "e467b3d8-2536-4252-aacb-2370fd1fed55"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d313027d-07d2-4176-b310-48b2f5a269ad",
+              "leftValue": "={{$('On form submission').item.binary?.Attachment !== undefined}}\n",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "59fd4900-ddf9-431b-84d7-46d63ec5dd77",
+      "name": "Has Image?"
+    },
+    {
+      "parameters": {
+        "person": "kIo2rfwuFg",
+        "text": "={{ $('Message a model').item.json.content.parts[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        64
+      ],
+      "id": "cf73c77b-643f-4582-a94f-6604d48d3613",
+      "name": "Create a post1",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "3ayhcE84eAYttKEy",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "36c52207-3a5b-4db9-9084-2106f86b6ac0",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Has Image?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Has Image?": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a post1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "676b9ca1-2cff-480f-96ce-a7dcf826708f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "38f19846a5195343d13cf91bb4d17195d4ca1f0c734d8309ecdf31639a1c8794"
+  },
+  "nodeGroups": [],
+  "id": "yfT3rgfySyIvfaau",
+  "tags": []
+}
